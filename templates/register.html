@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - BlueCollar{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-lg" style="backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.95);">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <h2 class="fw-bold" style="background: var(--gradient-elegant); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Join BlueCollar</h2>
+                            <p class="text-muted">Create your account to get started</p>
+                        </div>
+                        
+                        <form method="post">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="username" name="username" required placeholder="Choose a unique username">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email (Optional)</label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="your@email.com">
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="first_name" class="form-label">First Name (Optional)</label>
+                                    <input type="text" class="form-control" id="first_name" name="first_name" placeholder="John">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="last_name" class="form-label">Last Name (Optional)</label>
+                                    <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Smith">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="role" class="form-label">I am a</label>
+                                <select class="form-select" id="role" name="role">
+                                    <option value="customer">Customer - Looking for services</option>
+                                    <option value="worker">Worker - Providing services</option>
+                                </select>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="password1" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="password1" name="password1" required placeholder="At least 8 characters">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="password2" class="form-label">Confirm Password</label>
+                                    <input type="password" class="form-control" id="password2" name="password2" required placeholder="Repeat password">
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">Create Account</button>
+                            </div>
+                        </form>
+                        
+                        <div class="text-center mt-4">
+                            <p class="text-muted">Already have an account? <a href="/login/" style="color: var(--primary-color);">Sign in here</a></p>
+                        </div>
+
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <h6 class="fw-bold">Registration Tips:</h6>
+                            <small class="text-muted">
+                                • Choose a unique username<br>
+                                • Password must be at least 8 characters<br>
+                                • Select your role: Customer (need services) or Worker (provide services)<br>
+                                • All fields except username and password are optional
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const password1 = document.getElementById('password1');
+    const password2 = document.getElementById('password2');
+    const username = document.getElementById('username');
+
+    // Real-time password validation
+    function validatePasswords() {
+        if (password1.value && password2.value) {
+            if (password1.value !== password2.value) {
+                password2.setCustomValidity('Passwords do not match');
+                password2.classList.add('is-invalid');
+            } else {
+                password2.setCustomValidity('');
+                password2.classList.remove('is-invalid');
+                password2.classList.add('is-valid');
+            }
+        }
+    }
+
+    // Password length validation
+    function validatePasswordLength() {
+        if (password1.value.length > 0 && password1.value.length < 8) {
+            password1.setCustomValidity('Password must be at least 8 characters long');
+            password1.classList.add('is-invalid');
+        } else {
+            password1.setCustomValidity('');
+            password1.classList.remove('is-invalid');
+            if (password1.value.length >= 8) {
+                password1.classList.add('is-valid');
+            }
+        }
+    }
+
+    // Username validation
+    function validateUsername() {
+        if (username.value.length > 0 && username.value.length < 3) {
+            username.setCustomValidity('Username must be at least 3 characters long');
+            username.classList.add('is-invalid');
+        } else {
+            username.setCustomValidity('');
+            username.classList.remove('is-invalid');
+            if (username.value.length >= 3) {
+                username.classList.add('is-valid');
+            }
+        }
+    }
+
+    password1.addEventListener('input', function() {
+        validatePasswordLength();
+        validatePasswords();
+    });
+
+    password2.addEventListener('input', validatePasswords);
+    username.addEventListener('input', validateUsername);
+
+    form.addEventListener('submit', function(e) {
+        validateUsername();
+        validatePasswordLength();
+        validatePasswords();
+
+        if (!form.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+});
+</script>
+{% endblock %}

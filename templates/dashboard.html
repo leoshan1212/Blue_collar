@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - BlueCollar{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center mb-4">
+            <div class="col">
+                <h1 class="display-5 fw-bold" style="background: var(--gradient-elegant); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    Welcome, {{ user.first_name|default:user.username }}!
+                </h1>
+                <div>
+                    {% if user_profile.role == 'admin' %}
+                    <span class="badge fs-6" style="background: var(--gradient-warm);">
+                        {{ user_profile.get_role_display }}
+                    </span>
+                    {% elif user_profile.role == 'worker' %}
+                    <span class="badge fs-6" style="background: var(--gradient-elegant);">
+                        {{ user_profile.get_role_display }}
+                    </span>
+                    {% else %}
+                    <span class="badge fs-6" style="background: var(--gradient-cool);">
+                        {{ user_profile.get_role_display }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if user_profile.role == 'admin' %}
+        <!-- Admin Dashboard -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-3 col-md-6">
+                <div class="card text-white" style="background: var(--gradient-elegant); box-shadow: var(--shadow-elegant);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4>{{ total_users }}</h4>
+                                <p class="mb-0">Total Users</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-users fa-2x" style="opacity: 0.8;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card text-white" style="background: var(--gradient-cool); box-shadow: var(--shadow-cool);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4>{{ total_workers }}</h4>
+                                <p class="mb-0">Active Workers</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-tools fa-2x" style="opacity: 0.8;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card text-white" style="background: var(--gradient-secondary); box-shadow: var(--shadow-cool);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4>{{ total_services }}</h4>
+                                <p class="mb-0">Services</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-cogs fa-2x" style="opacity: 0.8;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card text-white" style="background: var(--gradient-sunset); box-shadow: var(--shadow-warm);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4>{{ total_categories }}</h4>
+                                <p class="mb-0">Categories</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-th-large fa-2x" style="opacity: 0.8;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <a href="/admin/" class="btn btn-primary w-100">
+                                    <i class="fas fa-cog me-2"></i>Admin Panel
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="/admin/accounts/user/" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-users me-2"></i>Manage Users
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="/admin/services/service/" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-cogs me-2"></i>Manage Services
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">System Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-success rounded-circle me-3" style="width: 12px; height: 12px;"></div>
+                            <span>All systems operational</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-success rounded-circle me-3" style="width: 12px; height: 12px;"></div>
+                            <span>Database connected</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success rounded-circle me-3" style="width: 12px; height: 12px;"></div>
+                            <span>API services running</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% elif user_profile.role == 'worker' %}
+        <!-- Worker Dashboard -->
+        {% if worker_profile %}
+        <div class="row g-4 mb-5">
+            <div class="col-lg-3 col-md-6">
+                <div class="card text-white" style="background: var(--gradient-cool);">
+                    <div class="card-body text-center">
+                        <h3>{{ worker_profile.average_rating|floatformat:1 }}</h3>
+                        <p class="mb-0">Average Rating</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card text-white" style="background: var(--gradient-secondary);">
+                    <div class="card-body text-center">
+                        <h3>{{ worker_profile.trust_score }}%</h3>
+                        <p class="mb-0">Trust Score</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card text-white" style="background: var(--gradient-elegant);">
+                    <div class="card-body text-center">
+                        <h3>{{ worker_profile.total_jobs_completed }}</h3>
+                        <p class="mb-0">Jobs Completed</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card text-white" style="background: var(--gradient-sunset);">
+                    <div class="card-body text-center">
+                        <h3>₹{{ worker_profile.hourly_rate }}</h3>
+                        <p class="mb-0">Hourly Rate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Profile Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                {% if worker_profile.is_background_checked %}
+                                <span class="badge bg-success w-100 p-2">✓ Background Checked</span>
+                                {% else %}
+                                <span class="badge bg-warning w-100 p-2">⚠ Background Check Pending</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                {% if worker_profile.is_license_verified %}
+                                <span class="badge bg-success w-100 p-2">✓ License Verified</span>
+                                {% else %}
+                                <span class="badge bg-warning w-100 p-2">⚠ License Verification Pending</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                {% if worker_profile.is_insurance_verified %}
+                                <span class="badge bg-success w-100 p-2">✓ Insurance Verified</span>
+                                {% else %}
+                                <span class="badge bg-warning w-100 p-2">⚠ Insurance Verification Pending</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="availabilitySwitch" {% if worker_profile.is_available %}checked{% endif %}>
+                                <label class="form-check-label" for="availabilitySwitch">
+                                    Available for work
+                                </label>
+                            </div>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" id="emergencySwitch" {% if worker_profile.is_emergency_available %}checked{% endif %}>
+                                <label class="form-check-label" for="emergencySwitch">
+                                    Available for emergency services
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="#" class="btn btn-primary">Update Profile</a>
+                            <a href="#" class="btn btn-outline-primary">View Bookings</a>
+                            <a href="#" class="btn btn-outline-primary">Manage Services</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Customer Dashboard -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-4 col-md-6">
+                <div class="card text-white" style="background: var(--gradient-elegant);">
+                    <div class="card-body text-center">
+                        <h3>{{ total_bookings|default:0 }}</h3>
+                        <p class="mb-0">Total Bookings</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card text-white" style="background: var(--gradient-cool);">
+                    <div class="card-body text-center">
+                        <h3>{{ completed_bookings|default:0 }}</h3>
+                        <p class="mb-0">Completed</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card text-white" style="background: var(--gradient-sunset);">
+                    <div class="card-body text-center">
+                        <h3>{{ pending_bookings|default:0 }}</h3>
+                        <p class="mb-0">Pending</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <a href="/services/" class="btn btn-primary w-100">
+                                    <i class="fas fa-search me-2"></i>Find Services
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="#" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-user me-2"></i>Edit Profile
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="#" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-history me-2"></i>Booking History
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Popular Services</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="/services/plumbing/" class="btn btn-outline-primary btn-sm">🔧 Plumbing</a>
+                            <a href="/services/electrical/" class="btn btn-outline-primary btn-sm">⚡ Electrical</a>
+                            <a href="/services/carpentry/" class="btn btn-outline-primary btn-sm">🔨 Carpentry</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
